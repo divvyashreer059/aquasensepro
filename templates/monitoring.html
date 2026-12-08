@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Water Monitoring{% endblock %}
+{% block content %}
+<p class="note">Meters show the latest manually entered reading. These are not live sensor values.</p>
+<section class="grid">{% for m in meters %}
+  <div class="card"><h3>{{ m.h.name }} <span class="badge {{ m.colour }}">{{ m.label }}</span></h3>
+    <div id="g{{ m.h.id }}"></div>
+    {% if m.last %}<p>{{ '%.0f'|format(m.last.litres) }} of {{ '%.0f'|format(m.h.daily_limit) }} L on {{ m.last.day.strftime('%d %b') }}</p>
+    <div class="bar"><span class="{{ m.colour }}" style="width:{{ [m.percent,100]|min }}%"></span></div>{% endif %}
+  </div>{% else %}<div class="card">Add a household first.</div>{% endfor %}
+</section>
+{% endblock %}
+{% block script %}
+<script>{{ gauges|tojson }}.forEach(g => gauge('g'+g.id, g.value, colours[g.colour]));</script>
+{% endblock %}

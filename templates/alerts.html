@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Smart Water Alerts{% endblock %}
+{% block content %}
+<div class="card">
+{% for a in alerts %}<div class="alert {{ a.level }}"><b>{{ 'Critical' if a.level == 'red' else 'Warning' }}: {{ a.title }}</b><br>{{ a.h.name }}: {{ a.detail }}</div>{% endfor %}
+{% for h in normal %}<div class="alert green"><b>Normal</b><br>{{ h.name }}</div>{% endfor %}
+{% if not alerts and not normal %}No records yet.{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ h.code }} · {{ h.name }}{% endblock %}
+{% block content %}
+<div class="card"><h3>Consumption history</h3><div id="history"></div></div>
+<div class="card scroll"><table><tr><th>Date</th><th>Litres</th><th>Extra (L)</th></tr>
+{% for r in h.records|reverse %}<tr><td>{{ r.day.strftime('%d %b %Y') }}</td><td>{{ '%.0f'|format(r.litres) }}</td><td>{{ '%.0f'|format(r.extra) }}</td></tr>
+{% else %}<tr><td colspan="3">No records yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}
+{% block script %}
+<script>
+const d = {{ chart|tojson }};
+Plotly.newPlot('history', [{x:d.x, y:d.y, name:'Used', mode:'lines+markers'},
+  {x:d.x, y:d.x.map(()=>d.limit), name:'Limit', mode:'lines', line:{dash:'dash', color:'#dc4446'}}], layout, config);
+</script>
+{% endblock %}

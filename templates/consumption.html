@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Water Consumption{% endblock %}
+{% block content %}
+<section class="cards">{% for label, value in summary.items() %}
+  <div class="card stat"><div><small>{{ label }}</small><strong>{{ '{:,.0f}'.format(value) }} L</strong></div></div>{% endfor %}
+</section>
+<form method="post" class="card row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Household<select name="household_id" required><option value="">Select</option>
+    {% for h in households %}<option value="{{ h.id }}" {{ 'selected' if editing and editing.household_id == h.id }}>{{ h.code }} {{ h.name }}</option>{% endfor %}</select></label>
+  <label>Date<input type="date" name="day" required max="{{ today }}" value="{{ editing.day if editing else today }}"></label>
+  <label>Litres<input type="number" name="litres" min="0" step="any" required value="{{ editing.litres if editing }}"></label>
+  <button>{{ 'Update' if editing else 'Add record' }}</button>
+</form>
+<form class="card row" action="{{ url_for('consumption') }}">
+  <label>Household<select name="household"><option value="">All</option>
+    {% for h in households %}<option value="{{ h.id }}" {{ 'selected' if hid == h.id }}>{{ h.name }}</option>{% endfor %}</select></label>
+  <label>From<input type="date" name="start" value="{{ start or '' }}"></label>
+  <label>To<input type="date" name="end" value="{{ end or '' }}"></label>
+  <button>Filter</button>
+</form>
+<div class="card scroll"><table><tr><th>Date</th><th>Household</th><th>Litres</th><th>Actions</th></tr>
+{% for r in records %}<tr><td>{{ r.day.strftime('%d %b %Y') }}</td><td>{{ r.household.name }}</td><td>{{ '%.0f'|format(r.litres) }}</td>
+<td class="actions"><a href="{{ url_for('consumption', rid=r.id) }}">Edit</a>
+<form method="post" action="{{ url_for('record_delete', rid=r.id) }}" onsubmit="return confirm('Delete this record?')">
+<input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4">No records found.</td></tr>{% endfor %}</table></div>
+{% endblock %}

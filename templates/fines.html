@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Extra Water & Fines{% endblock %}
+{% block content %}
+<p class="note">Estimated fine = litres above the daily limit × rate. These are estimates, not official bills.</p>
+<form method="post" class="card row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Rate per extra litre (₹)<input type="number" name="rate" min="0" step="any" required value="{{ s.rate }}"></label>
+  <label>High-fine alert at (₹ per month)<input type="number" name="high_fine" min="1" step="any" required value="{{ s.high_fine }}"></label>
+  <button>Save</button>
+</form>
+<div class="card scroll"><table><tr><th>Household</th><th>Extra this month (L)</th><th>Estimated fine</th></tr>
+{% for r in rows %}<tr><td>{{ r.h.name }}</td><td>{{ '%.0f'|format(r.extra) }}</td><td>₹{{ '%.2f'|format(r.fine) }}</td></tr>{% endfor %}
+<tr><th>Total</th><th></th><th>₹{{ '%.2f'|format(total) }}</th></tr></table></div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Households{% endblock %}
+{% block content %}
+<form method="post" class="card row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Name<input name="name" required maxlength="100" value="{{ editing.name if editing }}"></label>
+  <label>Address / area<input name="area" required maxlength="100" value="{{ editing.area if editing }}"></label>
+  <label>Family members<input name="members" type="number" min="1" required value="{{ editing.members if editing }}"></label>
+  <label>Daily limit (L)<input name="daily_limit" type="number" min="1" step="any" required value="{{ editing.daily_limit if editing }}"></label>
+  <button>{{ 'Update' if editing else 'Add household' }}</button>
+</form>
+<form class="card row">
+  <label>Search<input name="q" value="{{ q }}" placeholder="Name, ID or area"></label>
+  <label>Area<select name="area"><option value="">All</option>
+    {% for a in areas %}<option {{ 'selected' if a == area }}>{{ a }}</option>{% endfor %}</select></label>
+  <button>Filter</button>
+</form>
+<div class="card scroll"><table>
+  <tr><th>ID</th><th>Name</th><th>Area</th><th>Members</th><th>Limit (L)</th><th>Actions</th></tr>
+  {% for h in households %}<tr><td>{{ h.code }}</td><td>{{ h.name }}</td><td>{{ h.area }}</td><td>{{ h.members }}</td>
+  <td>{{ '%.0f'|format(h.daily_limit) }}</td><td class="actions">
+    <a href="{{ url_for('household_history', hid=h.id) }}">History</a>
+    <a href="{{ url_for('household_page', hid=h.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('household_delete', hid=h.id) }}" onsubmit="return confirm('Delete this household and all its records?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="6">No households found.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

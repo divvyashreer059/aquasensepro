@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Leakage Detection{% endblock %}
+{% block content %}
+<p class="note">Rule: latest reading compared with the average of up to 14 earlier readings (at least 5 needed).
+25% or more higher is unusual; 50% or more is a possible leakage. This does not physically confirm a leak.</p>
+<div class="card scroll"><table><tr><th>Household</th><th>Previous average</th><th>Latest</th><th>Increase</th><th>Status</th></tr>
+{% for c in checks %}<tr><td>{{ c.h.name }}</td><td>{{ '%.0f'|format(c.average) }} L</td>
+<td>{{ '%.0f'|format(c.latest.litres) }} L ({{ c.latest.day.strftime('%d %b') }})</td>
+<td>{{ '%+.0f'|format(c.increase) }}%</td><td><span class="badge {{ c.colour }}">{{ c.label }}</span></td></tr>
+{% else %}<tr><td colspan="5">Not enough records yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}
